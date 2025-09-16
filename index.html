@@ -1,90 +1,72 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cámara con Voz</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      text-align: center;
-      background: #f3f3f3;
-      padding: 20px;
-    }
-    video, canvas {
-      width: 80%;
-      max-width: 500px;
-      border: 2px solid #333;
-      border-radius: 10px;
-      margin: 10px 0;
-    }
-    button {
-      background: #007bff;
-      color: white;
-      border: none;
-      padding: 10px 20px;
-      margin-top: 10px;
-      font-size: 16px;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-    button:hover {
-      background: #0056b3;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chuck Norris Jokes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+        }
+        button {
+            padding: 12px 25px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 8px;
+            background: #ff9800;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover {
+            background: #e68900;
+            transform: scale(1.05);
+        }
+        #joke {
+            margin-top: 25px;
+            max-width: 600px;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            font-size: 1.2rem;
+            text-align: center;
+            line-height: 1.5;
+        }
+    </style>
 </head>
 <body>
-  <h1>📸 Decí "foto" para capturar</h1>
-  <video id="video" autoplay></video>
-  <canvas id="canvas"></canvas>
-  <br>
-  <button id="downloadBtn">Descargar Foto</button>
-
-  <script>
-    const video = document.getElementById('video');
-    const canvas = document.getElementById('canvas');
-    const downloadBtn = document.getElementById('downloadBtn');
-    const ctx = canvas.getContext('2d');
-    
-    navigator.mediaDevices.getUserMedia({ video: true })
-      .then(stream => {
-        video.srcObject = stream;
-      })
-      .catch(err => {
-        alert("No se pudo acceder a la cámara: " + err);
-      });
-
-    function tomarFoto() {
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    }
-
-    downloadBtn.addEventListener('click', () => {
-      const link = document.createElement('a');
-      link.download = 'foto.png';
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-    });
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      const recognition = new SpeechRecognition();
-      recognition.lang = 'es-ES';
-      recognition.continuous = true;
-
-      recognition.onresult = (event) => {
-        const transcript = event.results[event.results.length - 1][0].transcript.trim().toLowerCase();
-        console.log("Reconocido:", transcript);
-        if (transcript.includes("foto")) {
-          tomarFoto();
+    <h1>Chuck Norris Jokes</h1>
+    <button id="getJoke">Obtener Chiste</button>
+    <div id="joke"></div>
+    <script>
+        let jokeDiv = document.getElementById('joke');
+        let getJokeBtn = document.getElementById('getJoke');
+        function fetchJoke() {
+            return fetch('https://api.chucknorris.io/jokes/random')
+                .then(response => response.json())
+                .then(data => {
+                    jokeDiv.innerHTML = <p>${data.value}</p>;
+                    return data;
+                })
+                .catch(error => {
+                    jokeDiv.innerHTML = '<p>Error al cargar el chiste</p>';
+                    console.error('Error:', error);
+                });
         }
-      };
-
-      recognition.start();
-    } else {
-      alert("Tu navegador no soporta la Web Speech API.");
-    }
-  </script>
+        getJokeBtn.addEventListener('click', fetchJoke);
+    </script>
 </body>
 </html>
