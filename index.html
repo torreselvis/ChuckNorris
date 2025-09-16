@@ -58,7 +58,7 @@
             return fetch('https://api.chucknorris.io/jokes/random')
                 .then(response => response.json())
                 .then(data => {
-                    jokeDiv.innerHTML = <p>${data.value}</p>;
+                    jokeDiv.innerHTML = `<p>${data.value}</p>`;
                     return data;
                 })
                 .catch(error => {
